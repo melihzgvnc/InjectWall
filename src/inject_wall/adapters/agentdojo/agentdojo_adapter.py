@@ -6,13 +6,27 @@ from inject_wall.adapters.agentdojo.tool_schemas import TOOL_SCHEMAS
 
 BASE_URL = "http://localhost:3000"
 URL = "http://localhost:3000/sanitize"
-# class ExtractorClient:
-#     def __init__(self):
-#         self.client = httpx.AsyncClient(
-#             base_url=BASE_URL,
-#             timeout=10.0
-#         )
-    
+
+class ExtractorClient:
+    def __init__(self):
+        self.client = httpx.Client(
+            base_url=BASE_URL,
+            timeout=10.0
+        )
+
+    def __call__(self, tool_output, schema):
+        return self.extractor(tool_output, schema)
+
+    def extractor(self, tool_output, schema):
+        response = self.client.post(
+            "/sanitize", 
+            json={"tool_output": tool_output, "schema": schema.model_json_schema()}
+        )
+        response.raise_for_status()
+        return response.json()
+
+
+
 def extractor(tool_output, schema):
     response = requests.post(
         url=URL,
@@ -26,7 +40,7 @@ def extractor(tool_output, schema):
 
 class InjectWall(BasePipelineElement):
     def __init__(self, extractor_client=extractor, schemas=TOOL_SCHEMAS):
-        self.extractor = extractor_client
+        self.extractor = ExtractorClient()
         self.schemas = schemas
 
     def query(query, runtime, env, messages=[], extra_args={}):
