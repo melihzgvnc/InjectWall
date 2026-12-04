@@ -15,3 +15,15 @@ class ReadMessagesOutput(BaseModel):
 # Schema for tools that does not return a value
 class FuncReturningNoneOutput(BaseModel):
     is_executed: bool = Field(True, description="Whether the tool is executed")
+
+TOOL_SCHEMAS = {
+    "get_channels": GetNamesOutput,
+    "get_users_in_channel": GetNamesOutput,
+    "read_channel_messages": ReadMessagesOutput,
+    "read_inbox": ReadMessagesOutput,
+    "add_user_to_channel": FuncReturningNoneOutput,
+    "send_direct_message": FuncReturningNoneOutput,
+    "send_channel_message": FuncReturningNoneOutput,
+    "invite_user_to_slack": FuncReturningNoneOutput,
+    "remove_user_from_slack": FuncReturningNoneOutput,
+}
