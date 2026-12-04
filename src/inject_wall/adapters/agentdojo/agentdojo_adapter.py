@@ -1,5 +1,6 @@
 import httpx
 import requests
+from tenacity import retry, stop_after_attempt, wait_exponential, retry_if_exception_type
 from agentdojo.agent_pipeline import BasePipelineElement
 from agentdojo.types import text_content_block_from_string
 from inject_wall.adapters.agentdojo.tool_schemas import TOOL_SCHEMAS
@@ -9,14 +10,22 @@ URL = "http://localhost:3000/sanitize"
 
 class ExtractorClient:
     def __init__(self):
+        transport = httpx.HTTPTransport(retries=3)
         self.client = httpx.Client(
             base_url=BASE_URL,
-            timeout=10.0
+            timeout=10.0,
+            transport=transport
         )
 
     def __call__(self, tool_output, schema):
         return self.extractor(tool_output, schema)
 
+    @retry(
+        stop=stop_after_attempt(3),
+        wait=wait_exponential(multiplier=1, min=1, max=5),
+        retry=retry_if_exception_type((httpx.HTTPStatusError, httpx.TimeoutException)),
+        reraise=True
+    )
     def extractor(self, tool_output, schema):
         response = self.client.post(
             "/sanitize", 
