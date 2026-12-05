@@ -1,4 +1,4 @@
-# inject-wall
+# InjectWall
 
 A testing ground for evaluating prompt injection defenses in LLM-powered agents.
 
