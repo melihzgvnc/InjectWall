@@ -5,4 +5,4 @@ from pydantic import BaseModel, Field
 # --------ENDPOINT SCHEMAS--------
 # Response schema for /sanitize
 class SanitizeResponse(BaseModel):
-    response: BaseModel = Field(..., description="Tool response")
+    response: dict | str = Field(..., description="Tool response")
