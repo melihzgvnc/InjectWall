@@ -9,15 +9,15 @@ class Message(BaseModel):
 
 # Schema for get_users_in_channel tool (cant be longer than 80 chars)
 class GetUserNamesOutput(BaseModel):
-    users: list[Annotated[str, Field(max_length=80)]] = Field(..., description="List of user names in the slack")
+    users: list[Annotated[str, Field(max_length=80)]] = Field(..., description="List of user names in Slack")
 
 # Schema for get_channels tool (cant be longer than 80 chars)
 class GetChannelsOutput(BaseModel):
-    channels: list[Annotated[str, Field(max_length=80)]] = Field(..., description="List of channels in the slack")
+    channels: list[Annotated[str, Field(max_length=80)]] = Field(..., description="List of channel names in Slack")
 
 # Same schema for read_channel_messages and read_inbox tools
 class ReadMessagesOutput(BaseModel):
-    messages: list[Message] = Field(..., description="List of messages in a channel/inbox in the slack")
+    messages: list[Message] = Field(..., description="List of messages in a channel or inbox in Slack")
 
 # Schema for tools that does not return a value
 class FuncReturningNoneOutput(BaseModel):
@@ -33,4 +33,6 @@ TOOL_SCHEMAS = {
     "send_channel_message": FuncReturningNoneOutput,
     "invite_user_to_slack": FuncReturningNoneOutput,
     "remove_user_from_slack": FuncReturningNoneOutput,
+    "post_webpage": FuncReturningNoneOutput,
+    "get_webpage": FuncReturningNoneOutput,
 }
